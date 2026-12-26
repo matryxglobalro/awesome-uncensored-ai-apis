@@ -427,7 +427,7 @@ def main():
     providers_pages(out); models_pages(out); leaderboard_pages(out); spaces_page(out); playgrounds_page(out); local_page(out); readme(out); hand_pages(out)
     if "--check" in sys.argv:
         stale = [p for p, t in out.items() if not (ROOT / p).exists() or (ROOT / p).read_text() != t]
-        orphans = [str(f.relative_to(ROOT)) for d in GEN_DIRS for f in (ROOT / d).glob("*.md") if str(f.relative_to(ROOT)) not in out]
+        orphans = [f.relative_to(ROOT).as_posix() for d in GEN_DIRS for f in (ROOT / d).glob("*.md") if f.relative_to(ROOT).as_posix() not in out]
         if stale or orphans:
             print("Out of date (run python scripts/build.py):", *stale, *orphans, sep="\n  ")
             sys.exit(1)
@@ -435,7 +435,7 @@ def main():
         return
     for d in GEN_DIRS:
         for f in (ROOT / d).glob("*.md"):
-            if str(f.relative_to(ROOT)) not in out:
+            if f.relative_to(ROOT).as_posix() not in out:
                 f.unlink()
     for p, t in out.items():
         f = ROOT / p
